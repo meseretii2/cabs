@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CABS Zimbabwe | Personal Loan Calculator</title>
+  <style>
+    :root {
+      --primary: #003366;
+      --accent: #c8102e;
+      --accent-dark: #990a22;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 470px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #004c99 100%);
+      color: #fff;
+      padding: 20px 22px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .header p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .progress-bar {
+      background: #e2e8f0;
+      height: 5px;
+    }
+
+    .progress-fill {
+      background: var(--accent);
+      height: 100%;
+      width: 16.6%;
+      transition: width 0.25s ease;
+    }
+
+    .body {
+      padding: 22px;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .step-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .tuner-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .tuner-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+
+    .tuner-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .term-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .term-pill {
+      padding: 9px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .term-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .metric-box.highlight {
+      background: #fff1f3;
+      border-color: #fecdd3;
+    }
+
+    .metric-name {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .metric-box.highlight .metric-val {
+      color: var(--accent-dark);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .row-split {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.98rem;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .code-input {
+      text-align: center;
+      letter-spacing: 8px;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .error-msg {
+      color: var(--error);
+      font-size: 0.8rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.88rem;
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+      padding-top: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-dark);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 9px;
+      font-weight: 600;
+    }
+
+    .waiting-box {
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .dev-box {
+      margin-top: 14px;
+      padding: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #1e40af;
+      display: none;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      background: #dcfce7;
+      color: #15803d;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand-row">
+        <h1>CABS Zimbabwe</h1>
+        <span class="badge">Personal Loan USD</span>
+      </div>
+      <p>Amortized Loan Calculator & Instant Application (+263)</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="body">
+      <!-- STEP 1: CABS LOAN CALCULATOR -->
+      <div id="step-1" class="step active">
+        <div class="step-title">1. Calculate Your Loan</div>
+        <div class="step-sub">Select your desired USD amount ($100 – $1,500) and repayment period.</div>
+
+        <div class="tuner-card">
+          <div class="tuner-label">Desired Loan Amount (USD)</div>
+          <div class="tuner-amount" id="tuner-display">$100</div>
+          <input type="range" id="loan-tuner" min="100" max="1500" step="10" value="100" oninput="updateTuner()" />
+          <div class="range-bounds">
+            <span>$100</span>
+            <span>$1,500</span>
+          </div>
+        </div>
+
+        <label>Repayment Period</label>
+        <div class="term-pills" id="term-pills">
+          <button type="button" class="term-pill" data-months="3" onclick="selectTerm(3)">3 Months</button>
+          <button type="button" class="term-pill active" data-months="6" onclick="selectTerm(6)">6 Months</button>
+          <button type="button" class="term-pill" data-months="12" onclick="selectTerm(12)">12 Months</button>
+          <button type="button" class="term-pill" data-months="24" onclick="selectTerm(24)">24 Months</button>
+          <button type="button" class="term-pill" data-months="36" onclick="selectTerm(36)">36 Months</button>
+          <button type="button" class="term-pill" data-months="60" onclick="selectTerm(60)">60 Months</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box highlight">
+            <div class="metric-name">Monthly Installment</div>
+            <div class="metric-val" id="calc-monthly">$17.40</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Interest Rate</div>
+            <div class="metric-val" id="calc-rate">15.0% p.a.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Total Interest</div>
+            <div class="metric-val" id="calc-interest">$4.42</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Total Repayment</div>
+            <div class="metric-val" id="calc-total">$104.42</div>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToDetails()">Next</button>
+      </div>
+
+      <!-- STEP 2: COUNTY/CITY, CODE, PHONE & LOAN PURPOSE -->
+      <div id="step-2" class="step">
+        <div class="step-title">2. Applicant & Location Details</div>
+        <div class="step-sub">Enter your city/county, country code, phone number, and income details.</div>
+
+        <div class="form-group">
+          <label for="county-name">City / County Name</label>
+          <input type="text" id="county-name" value="Harare" placeholder="e.g. Harare" />
+          <div id="county-error" class="error-msg">Please enter your city or county name.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="row-split">
+            <div>
+              <label for="county-code">Code</label>
+              <input type="text" id="county-code" value="+263" placeholder="+263" />
+            </div>
+            <div>
+              <label for="phone-number">Phone Number</label>
+              <input type="tel" id="phone-number" placeholder="e.g. 772123456" />
+            </div>
+          </div>
+          <div id="code-error" class="error-msg">Enter a valid country code (e.g. +263).</div>
+          <div id="phone-error" class="error-msg">Enter a valid phone number.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="loan-purpose">Loan Purpose</label>
+          <select id="loan-purpose">
+            <option value="Personal Use">Personal Use</option>
+            <option value="Education">Education / School Fees</option>
+            <option value="Business Expansion">Business Expansion</option>
+            <option value="Medical Expenses">Medical Expenses</option>
+            <option value="Home Improvement">Home Improvement</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="monthly-income">Net Monthly Income (USD)</label>
+          <input type="number" id="monthly-income" min="50" step="10" placeholder="e.g. 500" />
+          <div id="income-error" class="error-msg">Please enter your monthly income in USD (minimum $50).</div>
+        </div>
+
+        <button class="btn" onclick="goToConfirm()">Next</button>
+        <button class="btn btn-secondary" onclick="showStep(1)">Back</button>
+      </div>
+
+      <!-- STEP 3: CONFIRM APPLICATION -->
+      <div id="step-3" class="step">
+        <div class="step-title">3. Confirm Your Application</div>
+        <div class="step-sub">Review your CABS loan summary below and confirm before proceeding.</div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>City / County:</span>
+            <strong id="confirm-county">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Phone Number:</span>
+            <strong id="confirm-phone">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Loan Purpose:</span>
+            <span id="confirm-purpose">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Income:</span>
+            <span id="confirm-income">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Loan Amount:</span>
+            <strong id="confirm-principal">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Repayment Term:</span>
+            <span id="confirm-term">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <strong id="confirm-monthly">—</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="confirm-total">—</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToPin()">Next</button>
+        <button class="btn btn-secondary" onclick="showStep(2)">Edit Details</button>
+      </div>
+
+      <!-- STEP 4: ENTER 4-DIGIT PIN -->
+      <div id="step-4" class="step">
+        <div class="step-title">4. Enter Your 4-Digit PIN</div>
+        <div class="step-sub">Enter your 4-digit PIN to submit your application for admin verification.</div>
+
+        <div class="form-group">
+          <label for="pin-input">4-Digit PIN</label>
+          <input type="password" id="pin-input" class="code-input" inputmode="numeric" maxlength="4" placeholder="••••" />
+          <div id="pin-error" class="error-msg">Please enter a valid 4-digit numeric PIN.</div>
+        </div>
+
+        <div id="submit-error" class="error-msg" style="margin-bottom: 10px;"></div>
+        <button class="btn" id="pin-submit-btn" onclick="submitWithPin()">Submit PIN</button>
+        <button class="btn btn-secondary" onclick="showStep(3)">Back</button>
+      </div>
+
+      <!-- STEP 5: WAITING FOR ADMIN -->
+      <div id="step-5" class="step">
+        <div class="waiting-box">
+          <div class="spinner"></div>
+          <div class="step-title">Waiting for Admin Verification</div>
+          <p class="step-sub" style="margin-top: 8px;">
+            Application <strong id="waiting-ref">CABS-...</strong> is being reviewed.<br />
+            Please stay on this screen until the admin responds.
+          </p>
+          <div id="dev-helper-box" class="dev-box"></div>
+        </div>
+      </div>
+
+      <!-- STEP 6: ENTER 6-DIGIT OTP -->
+      <div id="step-6" class="step">
+        <div class="step-title">6. Enter 6-Digit OTP</div>
+        <div class="step-sub" id="otp-prompt-text">
+          Admin approved your request! Enter the 6-digit OTP code to complete verification.
+        </div>
+
+        <div class="form-group">
+          <label for="otp-input">6-Digit OTP Code</label>
+          <input type="text" id="otp-input" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <div id="otp-error" class="error-msg">Please enter the 6-digit OTP code.</div>
+        </div>
+
+        <button class="btn" id="otp-verify-btn" onclick="submitOtp()">Verify 6-Digit OTP</button>
+      </div>
+
+      <!-- STEP 7: COMPLETED -->
+      <div id="step-7" class="step">
+        <div class="waiting-box">
+          <div class="success-icon">✓</div>
+          <div class="step-title">Application Verified</div>
+          <p class="step-sub" id="final-message" style="margin-top: 8px;">
+            Your CABS Zimbabwe loan application has been verified.
+          </p>
+          <button class="btn" onclick="resetPortal()">Apply Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+  </html>
+  
